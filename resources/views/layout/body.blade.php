@@ -10,7 +10,7 @@
         <div class="app-brand demo">
           <a href="{{ url('/dashboard') }}" class="app-brand-link">
             <span class="app-brand-text demo menu-text fw-bold ms-2">
-              ApotekDiponegoro
+              Sentimen
             </span>
           </a>
 
@@ -54,7 +54,7 @@
                   © <script>document.write(new Date().getFullYear());</script>,
                   Powered by 
                   <span class="fw-semibold text-primary">
-                    ApotekDiponegoro
+                    Sentimen
                   </span>
                 </div>
                 <div>

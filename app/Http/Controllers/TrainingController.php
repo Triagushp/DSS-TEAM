@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\DataTraining;
+use App\Models\DataTesting;
 
 class TrainingController extends Controller
 {
@@ -13,71 +12,28 @@ class TrainingController extends Controller
     // =========================
     public function index(Request $request)
     {
-        $query = DataTraining::query();
+        $query = DataTesting::where('jenis_data', 'training');
 
+        // fitur search
         if ($request->search) {
             $query->where('komentar', 'like', '%' . $request->search . '%');
         }
 
-        $data = $query->paginate(10);
+        $data = $query->orderBy('id','desc')->paginate(10);
 
-        return view('training.index', compact('data'));
-    }
+        // statistik label
+        $positif = DataTesting::where('jenis_data','training')
+                    ->where('label','positif')->count();
 
-    // =========================
-    // FORM TAMBAH
-    // =========================
-    public function create()
-    {
-        return view('testing.create');
-    }
+        $netral = DataTesting::where('jenis_data','training')
+                    ->where('label','netral')->count();
 
-    // =========================
-    // SIMPAN DATA
-    // =========================
-    public function store(Request $request)
-    {
-        $request->validate([
-            'komentar' => 'required',
-            'label' => 'required'
-        ]);
+        $negatif = DataTesting::where('jenis_data','training')
+                    ->where('label','negatif')->count();
 
-        DataTraining::create($request->all());
-
-        return redirect()->route('admin.training.index')
-            ->with('success', 'Data berhasil ditambahkan');
-    }
-
-    // =========================
-    // FORM EDIT
-    // =========================
-    public function edit($id)
-    {
-        $data = DataTraining::findOrFail($id);
-        return view('admin.training.edit', compact('data'));
-    }
-
-    // =========================
-    // UPDATE
-    // =========================
-    public function update(Request $request, $id)
-    {
-        $data = DataTraining::findOrFail($id);
-        $data->update($request->all());
-
-        return redirect()->route('admin.training.index')
-            ->with('success', 'Data berhasil diupdate');
-    }
-
-    // =========================
-    // DELETE
-    // =========================
-    public function delete($id)
-    {
-        DataTraining::findOrFail($id)->delete();
-
-        return redirect()->route('admin.training.index')
-            ->with('success', 'Data berhasil dihapus');
+        return view('training.index', compact(
+            'data','positif','netral','negatif'
+        ));
     }
 
     // =========================
@@ -85,7 +41,8 @@ class TrainingController extends Controller
     // =========================
     public function retrain()
     {
-        $output = shell_exec("python3 train_model.py");
+        // hanya ambil data training di python
+        $output = shell_exec("python3 train_model.py 2>&1");
 
         return redirect()->route('admin.training.index')
             ->with('success', 'Model berhasil di-train ulang!');

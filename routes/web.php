@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DataTestingController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\TestingController;
+use App\Http\Controllers\DashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -56,9 +57,9 @@ Route::middleware(['auth', 'admin'])
         | DASHBOARD
         |--------------------------------------------------------------------------
         */
-        Route::get('/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth'])
+    ->name('dashboard');
 
 
         /*
@@ -70,12 +71,9 @@ Route::middleware(['auth', 'admin'])
             ->name('training.')
             ->group(function () {
 
-                Route::get('/', [TrainingController::class, 'index'])->name('index');
-                Route::get('/create', [TrainingController::class, 'create'])->name('create');
-                Route::post('/store', [TrainingController::class, 'store'])->name('store');
-                Route::get('/edit/{id}', [TrainingController::class, 'edit'])->name('edit');
-                Route::put('/update/{id}', [TrainingController::class, 'update'])->name('update');
-                Route::delete('/delete/{id}', [TrainingController::class, 'delete'])->name('delete');
+                // Halaman Data Training
+                Route::get('/', [TrainingController::class, 'index'])
+                    ->name('index');
 
                 // Retrain Model
                 Route::post('/retrain', [TrainingController::class, 'retrain'])
@@ -102,6 +100,14 @@ Route::middleware(['auth', 'admin'])
 
                 Route::post('/import', [DataTestingController::class, 'import'])
                     ->name('import');
+                Route::get('/edit/{id}', [DataTestingController::class, 'edit'])
+                    ->name('edit');
+
+                Route::put('/update/{id}', [DataTestingController::class, 'update'])
+                    ->name('update');
+
+                Route::delete('/delete/{id}', [DataTestingController::class, 'delete'])
+                    ->name('delete');
 
                 /*
                 |--------------------------------------------------------------------------
@@ -139,7 +145,8 @@ Route::middleware(['auth', 'admin'])
 
                 Route::get('/evaluasi-lengkap', [TestingController::class, 'evaluasiLengkap'])
                     ->name('evaluasi');
-            
+                Route::post('/bagi-data', [DataTestingController::class, 'bagiData'])
+                    ->name('bagi.data');
                 });
 
     });

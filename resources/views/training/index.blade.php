@@ -8,22 +8,22 @@
         {{-- HEADER --}}
         <div class="card-header bg-white d-flex justify-content-between align-items-center">
             <div>
-                <h5 class="mb-0 fw-bold">Data Training</h5>
-                <small class="text-muted">Kelola data komentar untuk proses training model</small>
+                <h5 class="mb-0 fw-bold text-primary">
+                    Data Training
+                </h5>
+                <small class="text-muted">
+                    Data ini digunakan untuk proses pelatihan model (80% dari total dataset)
+                </small>
             </div>
 
             <div class="d-flex gap-2">
 
-                {{-- Tambah Data --}}
-                <a href="{{ route('admin.training.create') }}"
-                   class="btn btn-sm btn-primary">
-                    + Tambah Data
-                </a>
-
                 {{-- Retrain --}}
-                <form action="{{ route('admin.training.retrain') }}" method="POST">
+                <form action="{{ route('admin.training.retrain') }}" 
+                      method="POST" 
+                      class="form-retrain">
                     @csrf
-                    <button class="btn btn-sm btn-secondary">
+                    <button type="submit" class="btn btn-sm btn-secondary">
                         🔄 Retrain Model
                     </button>
                 </form>
@@ -33,12 +33,18 @@
 
         <div class="card-body">
 
+            {{-- INFO STATISTIK --}}
+            <div class="alert alert-info">
+                Total Data Training: <strong>{{ $data->total() }}</strong> komentar
+            </div>
+
             {{-- SHOW & SEARCH --}}
             <div class="row mb-3 align-items-center">
 
                 <div class="col-md-6">
                     <small class="text-muted">
-                        Showing {{ $data->firstItem() ?? 0 }} to {{ $data->lastItem() ?? 0 }}
+                        Showing {{ $data->firstItem() ?? 0 }} 
+                        to {{ $data->lastItem() ?? 0 }}
                         of {{ $data->total() }} entries
                     </small>
                 </div>
@@ -68,7 +74,6 @@
                             <th>Komentar</th>
                             <th width="120">Sumber</th>
                             <th width="120">Label</th>
-                            <th width="120">Aksi</th>
                         </tr>
                     </thead>
 
@@ -96,31 +101,11 @@
                                     <span class="badge bg-danger px-3">Negatif</span>
                                 @endif
                             </td>
-
-                            <td class="text-center">
-
-                                <a href="{{ route('admin.training.edit', $row->id) }}"
-                                   class="btn btn-sm btn-warning">
-                                    ✏
-                                </a>
-
-                                <form action="{{ route('admin.training.delete', $row->id) }}"
-                                      method="POST"
-                                      class="d-inline">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-sm btn-danger"
-                                            onclick="return confirm('Yakin hapus data?')">
-                                        🗑
-                                    </button>
-                                </form>
-
-                            </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="text-center py-4 text-muted">
-                                Tidak ada data ditemukan
+                            <td colspan="4" class="text-center py-4 text-muted">
+                                Tidak ada data training tersedia
                             </td>
                         </tr>
                         @endforelse
@@ -137,4 +122,58 @@
     </div>
 
 </div>
+
+{{-- ================= SWEET ALERT ================= --}}
+
+{{-- Success Message --}}
+@if(session('success'))
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        timer: 2000,
+        showConfirmButton: false
+    });
+});
+</script>
+@endif
+
+{{-- Error Message --}}
+@if(session('error'))
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}"
+    });
+});
+</script>
+@endif
+
+{{-- Konfirmasi Retrain --}}
+<script>
+document.querySelectorAll('.form-retrain').forEach(form => {
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        Swal.fire({
+            title: 'Retrain Model?',
+            text: "Proses ini akan melatih ulang model dengan data terbaru.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Ya, Retrain!',
+            cancelButtonText: 'Batal'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    });
+});
+</script>
+
 @endsection

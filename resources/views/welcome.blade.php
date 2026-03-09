@@ -45,7 +45,7 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
     <div class="container">
         <a class="navbar-brand fw-bold text-primary" href="#">
-            📊 SentimenApp
+            Sentimen Analisis
         </a>
 
         <div class="ms-auto">
@@ -53,9 +53,9 @@
                 <a href="{{ route('login') }}" class="btn btn-outline-primary me-2">
                     Login
                 </a>
-                <a href="{{ route('register') }}" class="btn btn-primary">
+                <!-- <a href="{{ route('register') }}" class="btn btn-primary">
                     Daftar
-                </a>
+                </a> -->
             @else
                 <a href="{{ route('dashboard') }}" class="btn btn-primary">
                     Masuk Dashboard
@@ -78,11 +78,11 @@
         </p>
 
         @guest
-            <a href="{{ route('register') }}" class="btn btn-light btn-lg me-3">
+            <!-- <a href="{{ route('register') }}" class="btn btn-light btn-lg me-3">
                 🚀 Mulai Sekarang
-            </a>
+            </a> -->
             <a href="{{ route('login') }}" class="btn btn-outline-light btn-lg">
-                Saya Sudah Punya Akun
+                Ayo Mulai Sekarang
             </a>
         @else
             <a href="{{ route('dashboard') }}" class="btn btn-light btn-lg">

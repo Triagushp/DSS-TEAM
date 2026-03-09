@@ -68,11 +68,11 @@
                         </div>
                     </form>
 
-                    <div class="text-center">
+                    <!-- <div class="text-center">
                         <p class="text-muted small mb-0">Belum punya akun? 
                             <a href="/register" class="text-decoration-none fw-bold">Daftar Sekarang</a>
                         </p>
-                    </div>
+                    </div> -->
                 </div>
             </div>
             

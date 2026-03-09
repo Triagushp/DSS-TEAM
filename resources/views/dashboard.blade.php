@@ -14,8 +14,8 @@
     <div class="col-md-3">
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
-                <h6 class="text-muted">Total Data Testing</h6>
-                <h3 class="fw-bold text-primary">{{ $totalTesting }}</h3>
+                <h6 class="text-muted">Total Keseluruhan Data </h6>
+                <h3 class="fw-bold text-primary">{{ $totalfiksTesting }}</h3>
             </div>
         </div>
     </div>
@@ -50,15 +50,14 @@
 </div>
 
 
-{{-- PERBANDINGAN MODEL --}}
+{{{-- DATASET INFO --}}
 <div class="row mb-4">
 
     <div class="col-md-6">
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
-                <h5 class="fw-bold">Performa Model SVM</h5>
-                <p class="mb-1">Akurasi</p>
-                <h3 class="text-primary">{{ $akurasiSVM }}%</h3>
+                <h5 class="fw-bold">Jumlah Data Training</h5>
+                <h3 class="text-primary">{{ $totalTraining }}</h3>
             </div>
         </div>
     </div>
@@ -66,9 +65,8 @@
     <div class="col-md-6">
         <div class="card shadow-sm border-0">
             <div class="card-body text-center">
-                <h5 class="fw-bold">Performa Model Naive Bayes</h5>
-                <p class="mb-1">Akurasi</p>
-                <h3 class="text-success">{{ $akurasiNBC }}%</h3>
+                <h5 class="fw-bold">Jumlah Data Testing</h5>
+                <h3 class="text-success">{{ $totalTesting }}</h3>
             </div>
         </div>
     </div>

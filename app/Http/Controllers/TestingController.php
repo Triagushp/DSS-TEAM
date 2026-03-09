@@ -12,7 +12,10 @@ class TestingController extends Controller
     // =========================
     public function index()
     {
-        $data = DataTesting::paginate(10);
+        $data = DataTesting::where('jenis_data','testing')
+                ->orderBy('id','desc')
+                ->paginate(10);
+
         return view('testing.index', compact('data'));
     }
 
@@ -21,7 +24,10 @@ class TestingController extends Controller
     // =========================
     public function svmIndex()
     {
-        $data = DataTesting::paginate(10);
+        $data = DataTesting::where('jenis_data','testing')
+                ->orderBy('id','desc')
+                ->paginate(10);
+
         return view('testing.svm', compact('data'));
     }
 
@@ -31,26 +37,25 @@ class TestingController extends Controller
     public function ujiSVM()
     {
         set_time_limit(300);
+        
+        DataTesting::where('jenis_data', 'testing')
+            ->update(['prediksi_svm' => null]);
 
         $python = "C:\\Users\\ASUS\\AppData\\Local\\Programs\\Python\\Python314\\python.exe";
         $script = base_path("bulk_predict.py");
 
-        $command = "\"$python\" \"$script\" svm";
+        shell_exec("\"$python\" \"$script\" svm");
 
-        shell_exec($command);
+        $total = DataTesting::where('jenis_data','testing')->count();
 
-        // Hitung akurasi langsung dari database
-        $total = DataTesting::count();
+        $benar = DataTesting::where('jenis_data','testing')
+                    ->whereColumn('label','prediksi_svm')
+                    ->count();
 
-        if ($total == 0) {
-            $akurasi = 0;
-        } else {
-            $benar = DataTesting::whereColumn('label', 'prediksi_svm')->count();
-            $akurasi = ($benar / $total) * 100;
-        }
+        $akurasi = $total ? ($benar / $total) * 100 : 0;
 
         return redirect()->route('admin.testing.svm')
-            ->with('akurasi', round($akurasi, 2));
+            ->with('akurasi', round($akurasi,2));
     }
 
     // =========================
@@ -58,7 +63,10 @@ class TestingController extends Controller
     // =========================
     public function nbcIndex()
     {
-        $data = DataTesting::paginate(10);
+        $data = DataTesting::where('jenis_data','testing')
+                ->orderBy('id','desc')
+                ->paginate(10);
+
         return view('testing.nbc', compact('data'));
     }
 
@@ -68,26 +76,25 @@ class TestingController extends Controller
     public function ujiNBC()
     {
         set_time_limit(300);
+        
+        DataTesting::where('jenis_data', 'testing')
+            ->update(['prediksi_nbc' => null]);
 
         $python = "C:\\Users\\ASUS\\AppData\\Local\\Programs\\Python\\Python314\\python.exe";
         $script = base_path("bulk_predict.py");
 
-        $command = "\"$python\" \"$script\" nbc";
+        shell_exec("\"$python\" \"$script\" nbc");
 
-        shell_exec($command);
+        $total = DataTesting::where('jenis_data','testing')->count();
 
-        // Hitung akurasi langsung dari database
-        $total = DataTesting::count();
+        $benar = DataTesting::where('jenis_data','testing')
+                    ->whereColumn('label','prediksi_nbc')
+                    ->count();
 
-        if ($total == 0) {
-            $akurasi = 0;
-        } else {
-            $benar = DataTesting::whereColumn('label', 'prediksi_nbc')->count();
-            $akurasi = ($benar / $total) * 100;
-        }
+        $akurasi = $total ? ($benar / $total) * 100 : 0;
 
         return redirect()->route('admin.testing.nbc')
-            ->with('akurasi', round($akurasi, 2));
+            ->with('akurasi', round($akurasi,2));
     }
 
     // =========================
@@ -95,64 +102,66 @@ class TestingController extends Controller
     // =========================
     public function perbandingan()
     {
-        $total = DataTesting::count();
+        $total = DataTesting::where('jenis_data','testing')->count();
 
-        if ($total == 0) {
-            return view('testing.perbandingan', [
-                'total' => 0,
-                'akurasiSVM' => 0,
-                'akurasiNBC' => 0,
-                'benarSVM' => 0,
-                'benarNBC' => 0,
-            ]);
-        }
+        $benarSVM = DataTesting::where('jenis_data','testing')
+                        ->whereColumn('label','prediksi_svm')
+                        ->count();
 
-        $benarSVM = DataTesting::whereColumn('label', 'prediksi_svm')->count();
-        $benarNBC = DataTesting::whereColumn('label', 'prediksi_nbc')->count();
+        $benarNBC = DataTesting::where('jenis_data','testing')
+                        ->whereColumn('label','prediksi_nbc')
+                        ->count();
 
-        $akurasiSVM = ($benarSVM / $total) * 100;
-        $akurasiNBC = ($benarNBC / $total) * 100;
+        $akurasiSVM = $total ? ($benarSVM/$total)*100 : 0;
+        $akurasiNBC = $total ? ($benarNBC/$total)*100 : 0;
 
         return view('testing.perbandingan', [
             'total' => $total,
-            'akurasiSVM' => round($akurasiSVM, 2),
-            'akurasiNBC' => round($akurasiNBC, 2),
+            'akurasiSVM' => round($akurasiSVM,2),
+            'akurasiNBC' => round($akurasiNBC,2),
             'benarSVM' => $benarSVM,
             'benarNBC' => $benarNBC,
         ]);
     }
 
-        public function evaluasiLengkap()
+    // =========================
+    // EVALUASI LENGKAP
+    // =========================
+    public function evaluasiLengkap()
     {
-        $data = \App\Models\DataTesting::all();
+        $data = DataTesting::where('jenis_data','testing')->get();
 
-        $labels = ['positif', 'netral', 'negatif'];
+        $labels = ['positif','netral','negatif'];
 
         $matrixSVM = [];
         $matrixNBC = [];
 
         foreach ($labels as $actual) {
             foreach ($labels as $pred) {
+
                 $matrixSVM[$actual][$pred] =
-                    $data->where('label', $actual)
-                        ->where('prediksi_svm', $pred)
-                        ->count();
+                    $data->where('label',$actual)
+                         ->where('prediksi_svm',$pred)
+                         ->count();
 
                 $matrixNBC[$actual][$pred] =
-                    $data->where('label', $actual)
-                        ->where('prediksi_nbc', $pred)
-                        ->count();
+                    $data->where('label',$actual)
+                         ->where('prediksi_nbc',$pred)
+                         ->count();
             }
         }
 
-        $metrikSVM = $this->hitungMetrik($matrixSVM, $labels);
-        $metrikNBC = $this->hitungMetrik($matrixNBC, $labels);
+        $metrikSVM = $this->hitungMetrik($matrixSVM,$labels);
+        $metrikNBC = $this->hitungMetrik($matrixNBC,$labels);
 
         return view('testing.evaluasi_lengkap',
             compact('labels','matrixSVM','matrixNBC','metrikSVM','metrikNBC')
         );
     }
 
+    // =========================
+    // HITUNG METRIK EVALUASI
+    // =========================
     private function hitungMetrik($matrix, $labels)
     {
         $hasil = [];
@@ -161,36 +170,27 @@ class TestingController extends Controller
 
         foreach ($labels as $label) {
 
-            $TP = $matrix[$label][$label];
-
+            $TP = $matrix[$label][$label] ?? 0;
             $FP = 0;
             $FN = 0;
 
             foreach ($labels as $l) {
                 if ($l != $label) {
-                    $FP += $matrix[$l][$label];
-                    $FN += $matrix[$label][$l];
-                }
-            }
-
-            $TN = 0;
-            foreach ($labels as $a) {
-                foreach ($labels as $p) {
-                    if ($a != $label && $p != $label) {
-                        $TN += $matrix[$a][$p];
-                    }
+                    $FP += $matrix[$l][$label] ?? 0;
+                    $FN += $matrix[$label][$l] ?? 0;
                 }
             }
 
             $precision = ($TP + $FP) ? $TP / ($TP + $FP) : 0;
             $recall    = ($TP + $FN) ? $TP / ($TP + $FN) : 0;
-            $f1        = ($precision + $recall) ?
-                        2 * ($precision * $recall) / ($precision + $recall) : 0;
+            $f1        = ($precision + $recall)
+                            ? 2 * ($precision * $recall) / ($precision + $recall)
+                            : 0;
 
             $hasil[$label] = [
-                'precision' => round($precision, 3),
-                'recall'    => round($recall, 3),
-                'f1'        => round($f1, 3),
+                'precision' => round($precision,3),
+                'recall'    => round($recall,3),
+                'f1'        => round($f1,3),
             ];
 
             $benar += $TP;
@@ -198,16 +198,15 @@ class TestingController extends Controller
 
         foreach ($labels as $a) {
             foreach ($labels as $p) {
-                $total += $matrix[$a][$p];
+                $total += $matrix[$a][$p] ?? 0;
             }
         }
 
-        $accuracy = $total ? round($benar / $total, 3) : 0;
+        $accuracy = $total ? round($benar/$total,3) : 0;
 
-        // Macro Average
-        $macroPrecision = round(collect($hasil)->avg('precision'), 3);
-        $macroRecall    = round(collect($hasil)->avg('recall'), 3);
-        $macroF1        = round(collect($hasil)->avg('f1'), 3);
+        $macroPrecision = round(collect($hasil)->avg('precision'),3);
+        $macroRecall    = round(collect($hasil)->avg('recall'),3);
+        $macroF1        = round(collect($hasil)->avg('f1'),3);
 
         return [
             'per_label' => $hasil,
@@ -218,4 +217,20 @@ class TestingController extends Controller
         ];
     }
 
+    // =========================
+    // BAGI DATA 80:20
+    // =========================
+    public function bagiData()
+    {
+        $data = DataTesting::inRandomOrder()->get();
+        $total = $data->count();
+        $batas = floor($total * 0.8);
+
+        foreach ($data as $index => $item) {
+            $item->jenis_data = $index < $batas ? 'training' : 'testing';
+            $item->save();
+        }
+
+        return back()->with('success','Data berhasil dibagi 80:20');
+    }
 }

@@ -7,14 +7,31 @@
         
         {{-- HEADER --}}
         <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center py-3">
+    
             <h5 class="mb-0 fw-bold text-primary">
                 <i class="bi bi-chat-dots"></i> Data Komentar
             </h5>
 
-            <a href="{{ route('admin.training.create') }}" 
-               class="btn btn-primary btn-sm rounded-3 px-3">
-                + Tambah Data
-            </a>
+            <div class="d-flex gap-2">
+                
+                {{-- Bagi Data --}}
+                <form action="{{ route('admin.testing.bagi.data') }}" 
+                      method="POST" 
+                      class="form-bagi">
+                    @csrf
+                    <button type="submit" 
+                            class="btn btn-outline-primary btn-sm rounded-3 px-3">
+                        ⚙ Bagi Data 80:20
+                    </button>
+                </form>
+
+                {{-- Import --}}
+                <a href="{{ route('admin.testing.import.form') }}" 
+                   class="btn btn-primary btn-sm rounded-3 px-3">
+                    + Tambah Data
+                </a>
+
+            </div>
         </div>
 
         <div class="card-body">
@@ -28,10 +45,19 @@
                         dari {{ $data->total() }} data
                     </small>
                 </div>
+
                 <div class="col-md-6 text-end">
-                    <input type="text"
-                           class="form-control form-control-sm w-auto d-inline rounded-3"
-                           placeholder="🔍 Search komentar...">
+                    <form method="GET" class="d-inline-flex">
+                        <input type="text"
+                               name="search"
+                               value="{{ request('search') }}"
+                               class="form-control form-control-sm me-2"
+                               placeholder="🔍 Search komentar..."
+                               style="width:220px;">
+                        <button class="btn btn-sm btn-dark">
+                            Cari
+                        </button>
+                    </form>
                 </div>
             </div>
 
@@ -46,6 +72,7 @@
                             <th width="150">Aksi</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @forelse($data as $index => $row)
                         <tr>
@@ -76,14 +103,16 @@
                             <td>
                                 <div class="d-flex justify-content-center gap-2">
                                     
-                                    <a href="{{ route('admin.training.edit', $row->id) }}"
+                                    {{-- Edit --}}
+                                    <a href="{{ route('admin.testing.edit', $row->id) }}"
                                        class="btn btn-sm btn-outline-warning rounded-3">
                                         ✏
                                     </a>
 
-                                    <form action="{{ route('admin.training.delete', $row->id) }}"
+                                    {{-- Delete --}}
+                                    <form action="{{ route('admin.testing.delete', $row->id) }}"
                                           method="POST"
-                                          onsubmit="return confirm('Yakin hapus data?')">
+                                          class="form-delete">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
@@ -95,6 +124,7 @@
                                 </div>
                             </td>
                         </tr>
+
                         @empty
                         <tr>
                             <td colspan="4" class="text-muted py-4">
@@ -108,17 +138,82 @@
 
             {{-- PAGINATION --}}
             <div class="d-flex justify-content-end">
-                {{ $data->links('pagination::bootstrap-5') }}
+                {{ $data->appends(request()->query())->links('pagination::bootstrap-5') }}
             </div>
 
         </div>
     </div>
-    <style>
-    .pagination {
-        --bs-pagination-padding-x: 0.6rem;
-        --bs-pagination-padding-y: 0.3rem;
-        --bs-pagination-font-size: 0.85rem;
-    }
-    </style>
+
 </div>
+
+{{-- ================= SWEET ALERT ================= --}}
+
+@if(session('success'))
+<script>
+Swal.fire({
+    icon: 'success',
+    title: 'Berhasil',
+    text: "{{ session('success') }}",
+    timer: 2000,
+    showConfirmButton: false
+});
+</script>
+@endif
+
+@if(session('error'))
+<script>
+Swal.fire({
+    icon: 'error',
+    title: 'Gagal',
+    text: "{{ session('error') }}"
+});
+</script>
+@endif
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+
+    // Konfirmasi Delete
+    document.querySelectorAll('.form-delete').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Yakin hapus data?',
+                text: "Data yang dihapus tidak bisa dikembalikan!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Ya, hapus!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+
+    // Konfirmasi Bagi Data
+    document.querySelectorAll('.form-bagi').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            Swal.fire({
+                title: 'Bagi Data 80:20?',
+                text: "Data akan dibagi menjadi training dan testing.",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, lanjutkan',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        });
+    });
+
+});
+</script>
+
 @endsection
